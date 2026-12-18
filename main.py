@@ -1,37 +1,39 @@
 #!/usr/bin/env python3
-"""Write the bundled artwork to /output/entry.png (make.fun image gate)."""
-import os
-import shutil
-import struct
-import sys
+"""Copy the finished artwork to the output path after sanity checks."""
 
-MAX_BYTES = 1_048_576
+import os, shutil, struct
+from pathlib import Path
+
+SOURCE = Path(__file__).resolve().parent / "artwork.png"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+EXPECTED_EDGE = 1024
+MAX_BYTES = 1024 * 1024
 
-
-def check_png(data):
-    if len(data) > MAX_BYTES:
-        raise ValueError(f"artwork is {len(data)} bytes, over the 1 MiB gate")
-    if not data.startswith(PNG_SIGNATURE):
-        raise ValueError("artwork is not a PNG")
-    if data[12:16] != b"IHDR":
-        raise ValueError("artwork PNG has no IHDR chunk")
+def check_png(path: Path) -> None:
+    data = path.read_bytes()
+    assert 0 < len(data) <= MAX_BYTES, "artwork must fit within 1 MiB"
+    assert data[:8] == PNG_SIGNATURE, "artwork is missing the PNG signature"
+    assert data[12:16] == b"IHDR", "first PNG chunk must be IHDR"
     width, height = struct.unpack(">II", data[16:24])
-    if (width, height) != (1024, 1024):
-        raise ValueError(f"artwork is {width}x{height}, gate needs 1024x1024")
+    assert (width, height) == (EXPECTED_EDGE, EXPECTED_EDGE), "need 1024x1024"
 
+def destination() -> Path:
+    override = os.environ.get("OUTPUT")
+    if override:
+        candidate = Path(override)
+        return candidate if candidate.suffix == ".png" else candidate / "entry.png"
+    return Path(os.environ.get("OUTPUT_DIR", "/output")) / "entry.png"
 
-def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    src = os.path.join(here, "artwork.png")
-    with open(src, "rb") as f:
-        check_png(f.read())
-    out = os.environ.get("OUTPUT", "/output/entry.png")
-    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-    shutil.copyfile(src, out)
-    os.chmod(out, 0o644)
-    return 0
+def copy_artwork(target: Path) -> None:
+    """Copy byte for byte: re-encoding could shift colours or metadata,
+    and the checked file is exactly the file that should ship."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(SOURCE, target)
+    target.chmod(0o644)
 
+def main() -> None:
+    check_png(SOURCE)
+    copy_artwork(destination())
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

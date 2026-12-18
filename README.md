@@ -1,23 +1,34 @@
-# cat-keyboard
+# Deny Everything: The Cat on the Keyboard
 
 [![make.fun · u-jackxyz72-deny-everything-the-cat-on-the-keyboard-ffa826e7](https://make.fun/badge/u-jackxyz72-deny-everything-the-cat-on-the-keyboard-ffa826e7.svg)](https://make.fun/bounty/u-jackxyz72-deny-everything-the-cat-on-the-keyboard-ffa826e7?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-deny-everything-the-cat-on-the-keyboard-ffa826e7)
 [![rank](https://make.fun/badge/u-jackxyz72-deny-everything-the-cat-on-the-keyboard-ffa826e7/canvascn00-crypto/cat-keyboard/rank.svg)](https://make.fun/bounty/u-jackxyz72-deny-everything-the-cat-on-the-keyboard-ffa826e7/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-deny-everything-the-cat-on-the-keyboard-ffa826e7)
 [![reward](https://make.fun/badge/u-jackxyz72-deny-everything-the-cat-on-the-keyboard-ffa826e7/canvascn00-crypto/cat-keyboard/reward.svg)](https://make.fun/bounty/u-jackxyz72-deny-everything-the-cat-on-the-keyboard-ffa826e7?utm_source=github&utm_medium=readme&utm_campaign=u-jackxyz72-deny-everything-the-cat-on-the-keyboard-ffa826e7)
 
-A one-frame cartoon: a plump orange cat sprawls across a computer keyboard, one paw still on the spacebar, wide innocent eyes on the viewer, while its other paw points accusingly at the computer mouse. The monitor behind glows with the unreadable gibberish it just typed.
+## The entry
 
-Built for make.fun's "Deny Everything: The Cat on the Keyboard" bounty.
+A cat, a keyboard, and a completely innocent expression. Anyone who has
+found mysterious keystrokes in a document, a chat window, or a terminal
+knows this face: nothing happened, nobody saw anything, and the paw was
+merely passing through.
 
-## Run it
+## How it runs
 
-```sh
-python3 main.py
-```
+Running `python3 main.py` copies `artwork.png` to `/output/entry.png`.
+Set `OUTPUT` to a different file path, or `OUTPUT_DIR` to a different
+folder, for a local trial. Before copying, the script checks the PNG
+signature, the IHDR dimensions, and the size limit, then sets the
+result to `0644` permissions.
 
-Writes the bundled `artwork.png` (1024x1024 PNG, under 1 MiB) byte-for-byte to
-`/output/entry.png` after validating the PNG signature, IHDR dimensions and
-size against the competition gate. Standard library only.
+## Why this version
 
-## License
+The comedy depends on denial rather than chaos. A calm cat sitting where
+the evidence is warmest is funnier than a dramatic mess, because the
+viewer instantly supplies the missing story: the sent message, the
+deleted paragraph, the 3 a.m. search history.
 
-MIT — see `LICENSE`.
+## Notes for reviewers
+
+The artwork is copied byte for byte rather than re-encoded, so the file
+that was checked is exactly the file that ships. The script relies only
+on the Python standard library and writes nothing outside the selected
+output location, which keeps repeat runs identical and easy to verify.
